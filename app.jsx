@@ -21,13 +21,14 @@ function getCookie(name) {
   return cookieValue;
 }
 
+const API_URL = "https://dbas.pythonanywhere.com";
+
 const obtenerUrlImagen = (url) => {
   if (!url) return '';
-  const hostActual = window.location.hostname;
   if (url.startsWith('http://') || url.startsWith('https://')) {
-    return url.replace('127.0.0.1', hostActual).replace('localhost', hostActual);
+    return url;
   }
-  return `http://${hostActual}:8000${url}`;
+  return `${API_URL}${url}`;
 };
 
 const mostrarVistaPrevia = (e) => {
@@ -45,7 +46,7 @@ const mostrarVistaPrevia = (e) => {
 
 async function mandar_ubicacion(longitude, latitude, colonia, calle, codigopostal) {
   try {
-    const peticion = await fetch('/api/guardar-ubi-usuario/', {
+    const peticion = await fetch(API_URL + '/api/guardar-ubi-usuario/', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -70,7 +71,7 @@ async function mandar_ubicacion(longitude, latitude, colonia, calle, codigoposta
 }
 
 async function tiene_ubicacion_usuario() {
-  const url = '/api/usuario-tiene-ubicacion/';
+  const url = API_URL + '/api/usuario-tiene-ubicacion/';
   const config = {
     method: 'GET',
     cache: "no-store",
@@ -202,7 +203,7 @@ function VistaPerfil({ setVistaActual }) {
   useEffect(() => {
     const cargarPerfil = async () => {
       try {
-        const peticion = await fetch('/api/ver-mi-perfil/', {
+        const peticion = await fetch(API_URL + '/api/ver-mi-perfil/', {
           method: 'GET',
           cache: "no-store",
           headers: { 'Authorization': `Token ${localStorage.getItem('token')}` }
@@ -281,7 +282,7 @@ function PanelChofer({ setVistaActual }) {
   useEffect(() => {
     const cargarCamiones = async () => {
       try {
-        const response = await fetch('/api/obtener-rutas-camion/', {
+        const response = await fetch(API_URL + '/api/obtener-rutas-camion/', {
           headers: { 'Authorization': `Token ${localStorage.getItem('token')}` }
         });
         const data = await response.json();
@@ -391,7 +392,7 @@ function PanelChofer({ setVistaActual }) {
     };
 
     try {
-      const response = await fetch('/api/emitir-alerta/', {
+      const response = await fetch(API_URL + '/api/emitir-alerta/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -486,7 +487,7 @@ function App() {
   // Función reutilizable para descargar y actualizar la lista de reportes
   const cargarListaReportes = async () => {
     try {
-      const response = await fetch('/api/listar-reporte/', {
+      const response = await fetch(API_URL + '/api/listar-reporte/', {
         method: 'GET',
         headers: { 'Authorization': `Token ${localStorage.getItem('token')}` }
       });
@@ -505,7 +506,7 @@ function App() {
       const token = localStorage.getItem('token');
       if (!token) return;
       try {
-        await fetch('/api/ver-mi-perfil/', { headers: { 'Authorization': `Token ${token}` } });
+        await fetch(API_URL + '/api/ver-mi-perfil/', { headers: { 'Authorization': `Token ${token}` } });
       } catch (error) {
         console.error("Error al obtener la ubicación inicial:", error);
       }
@@ -526,7 +527,7 @@ function App() {
 
     const buscarAlertas = async () => {
       try {
-        const peticion = await fetch('/api/consultar-alertas/', {
+        const peticion = await fetch(API_URL + '/api/consultar-alertas/', {
           headers: { 'Authorization': `Token ${localStorage.getItem('token')}` }
         });
 
@@ -559,7 +560,7 @@ function App() {
 
         // --- A. OBTENER UBICACIÓN GUARDADA DEL CIUDADANO ---
         try {
-          const response = await fetch('/api/obtener-reporte-ubicacion/', {
+          const response = await fetch(API_URL + '/api/obtener-reporte-ubicacion/', {
             method: 'GET',
             headers: {
               'Content-Type': 'application/json',
@@ -605,7 +606,7 @@ function App() {
 
         // --- D. DIBUJAR RUTA Y SINCRONIZAR CAMIÓN ---
         try {
-          const peticionRutas = await fetch('/api/obtener-rutas-camion/', {
+          const peticionRutas = await fetch(API_URL + '/api/obtener-rutas-camion/', {
             headers: { 'Authorization': `Token ${localStorage.getItem('token')}` }
           });
           const dataRutas = await peticionRutas.json();
@@ -632,7 +633,7 @@ function App() {
 
               const consultarUbicacionChofer = async () => {
                 try {
-                  const resUbi = await fetch('/api/obtener-ubicacion-camion/', {
+                  const resUbi = await fetch(API_URL + '/api/obtener-ubicacion-camion/', {
                     headers: { 'Authorization': `Token ${localStorage.getItem('token')}` }
                   });
 
@@ -744,7 +745,7 @@ function App() {
     setTextoCarga("Publicando reporte...");
 
     try {
-      const url = '/api/guardar-reporte/';
+      const url = API_URL + '/api/guardar-reporte/';
       const config = {
         method: 'POST',
         headers: {
@@ -782,7 +783,7 @@ function App() {
     setTextoCarga("Iniciando sesión...");
 
     try {
-      const peticion = await fetch('/api/login/', {
+      const peticion = await fetch(API_URL + '/api/login/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -827,7 +828,7 @@ function App() {
     setTextoCarga("Creando cuenta...");
 
     try {
-      const peticion = await fetch('/api/registro/', {
+      const peticion = await fetch(API_URL + '/api/registro/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
